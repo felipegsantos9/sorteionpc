@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Howell Archives — Roleta de Eliminação</title>
+    <style>
+        :root {
+            --bg: #0b0b0d;
+            --panel: #151518;
+            --red: #a51f2b;
+            --gold: #c6a04a;
+            --cream: #e8e0d0;
+            --muted: #99949a
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #291316 0, #0b0b0d 58%);
+            color: var(--cream);
+            font-family: Georgia, serif;
+            padding: 28px 16px
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto
+        }
+
+        .top {
+            text-align: center;
+            margin-bottom: 24px
+        }
+
+        .eyebrow {
+            letter-spacing: 5px;
+            color: var(--gold);
+            font: 11px Arial, sans-serif
+        }
+
+        .top h1 {
+            font-size: clamp(28px, 5vw, 48px);
+            letter-spacing: 3px;
+            margin: 10px 0 6px
+        }
+
+        .top p {
+            color: var(--muted);
+            font: 14px Arial, sans-serif;
+            margin: 0
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 1.1fr) minmax(280px, .9fr);
+            gap: 22px;
+            align-items: start
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #19191d, #101013);
+            border: 1px solid #493034;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 18px 50px #0008
+        }
+
+        .wheel-wrap {
+            position: relative;
+            width: min(100%, 470px);
+            margin: 0 auto
+        }
+
+        .pointer {
+            position: absolute;
+            z-index: 2;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 17px solid transparent;
+            border-right: 17px solid transparent;
+            border-top: 34px solid var(--gold);
+            filter: drop-shadow(0 3px 3px #000)
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 8px 18px #0009)
+        }
+
+        .center {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 19%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #111;
+            border: 4px solid var(--gold);
+            display: grid;
+            place-items: center;
+            color: var(--gold);
+            font: bold 11px Arial;
+            letter-spacing: 1px
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 13px 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .primary {
+            width: 100%;
+            margin-top: 18px;
+            background: var(--red);
+            color: white;
+            font-size: 16px;
+            letter-spacing: 1px
+        }
+
+        .primary:hover:not(:disabled) {
+            background: #c02a37;
+            transform: translateY(-1px)
+        }
+
+        .secondary {
+            background: #29292e;
+            color: var(--cream);
+            border: 1px solid #49454a
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 12px
+        }
+
+        .actions button {
+            flex: 1
+        }
+
+        .result-label {
+            font: 11px Arial, sans-serif;
+            letter-spacing: 3px;
+            color: var(--gold)
+        }
+
+        .result {
+            min-height: 150px;
+            border: 1px solid #493034;
+            border-radius: 10px;
+            padding: 18px;
+            background: #0e0e11;
+            margin: 10px 0 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        .result h2 {
+            font-size: clamp(24px, 4vw, 34px);
+            margin: 4px 0 8px
+        }
+
+        .result p {
+            font: 13px Arial, sans-serif;
+            color: var(--muted);
+            margin: 0
+        }
+
+        .tag {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 5px 9px;
+            border: 1px solid #725c36;
+            color: var(--gold);
+            font: 11px Arial, sans-serif;
+            border-radius: 20px;
+            margin-top: 10px
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font: 12px Arial, sans-serif;
+            color: var(--muted);
+            padding: 10px 0;
+            border-bottom: 1px solid #343137
+        }
+
+        .history-title {
+            font-size: 18px;
+            margin: 20px 0 10px
+        }
+
+        .history {
+            max-height: 250px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px
+        }
+
+        .history-item {
+            padding: 9px 11px;
+            background: #202024;
+            border-left: 3px solid var(--red);
+            font: 13px Arial, sans-serif
+        }
+
+        .history-item small {
+            display: block;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .note {
+            font: 12px Arial, sans-serif;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-top: 16px
+        }
+
+        .roster {
+            margin-top: 22px
+        }
+
+        .roster summary {
+            cursor: pointer;
+            color: var(--gold);
+            font: 13px Arial, sans-serif
+        }
+
+        .roster-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 12px
+        }
+
+        .roster-list div {
+            font: 12px Arial, sans-serif;
+            color: #c9c2b8;
+            padding: 7px;
+            background: #202024;
+            border-radius: 5px
+        }
+
+        .empty {
+            font: 13px Arial, sans-serif;
+            color: var(--muted)
+        }
+
+        @media(max-width:760px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .panel {
+                padding: 17px
+            }
+
+            .wheel-wrap {
+                max-width: 420px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header class="top">
+            <div class="eyebrow">HOWELL • MICHIGAN • CLASSIFIED RECORDS</div>
+            <h1>ROULETTE OF FATE</h1>
+            <p>Um nome. Uma sentença. Nenhuma garantia de retorno.</p>
+        </header>
+        <section class="layout">
+            <div class="panel">
+                <div class="wheel-wrap">
+                    <div class="pointer"></div><canvas id="wheel" width="700" height="700"></canvas>
+                    <div class="center">HOWELL</div>
+                </div><button class="primary" id="spin">SORTEAR NPC</button>
+                <div class="actions"><button class="secondary" id="reset">Reiniciar roleta</button><button
+                        class="secondary" id="undo">Desfazer último</button></div>
+            </div>
+            <div class="panel">
+                <div class="result-label">O PRÓXIMO A PARTIR</div>
+                <div class="result" id="result">
+                    <h2>???</h2>
+                    <p>Gire a roleta para descobrir quem foi escolhido.</p>
+                </div>
+                <div class="stats"><span>NPCs restantes</span><strong id="remaining">36 / 36</strong></div>
+                <div class="stats"><span>Já sorteados</span><strong id="removed">0</strong></div>
+                <h3 class="history-title">Registro de eliminações</h3>
+                <div class="history" id="history">
+                    <p class="empty">Nenhum nome sorteado ainda.</p>
+                </div>
+                <p class="note">Cada NPC sorteado sai da roleta, então não será escolhido novamente até você reiniciar.
+                    O sorteio escolhe apenas o personagem; você decide como e quando isso acontece na história.</p>
+                <details class="roster">
+                    <summary>Consultar lista de NPCs</summary>
+                    <div class="roster-list" id="roster"></div>
+                </details>
+            </div>
+        </section>
+    </main>
+    <script>
+        const original = [
+            ['Mathias Lang', 18, 'Atleta'], ['April Hayes', 17, 'Garota Popular'], ['Sophie Jackson', 18, 'Nerd'], ['Elizabeth Jones', 17, 'Nerd'], ['Rosemary Williams', 17, 'Resenha'], ['Beatrice Charles', 18, 'Nerd'], ['Anthony Davies', 18, 'Resenha'], ['Kylie Davies', 18, 'Popular'], ['Deborah Nevaeh', 18, 'Entrosa'], ['Gabriel Pereira', 17, 'Resenha'], ['Kurt Jones', 17, 'Nerdola'], ['Agatha Lindson', 18, 'Mãezona'], ['Allison Harries', 17, 'Atleta'], ['Abigail', 18, 'Resenha'], ['Charlotte Reeves', 18, 'Nerd'], ['Alexander Duval', 17, 'Entrosa'], ['Sarah Parker', 17, 'Nerd'], ['Travis Peterson', 17, 'Atleta'], ['Sidney Robertson', 17, 'Garota Popular'], ['Zoey “Resenha” Hernandez', 19, 'Resenha'], ['Kyle Matters III', 18, 'Garoto Popular'], ['Rachel Elizabeth Dare', 18, 'Garota Popular / Nerd'], ['Jessica Shimmer', 17, 'Entrosa'], ['Linda Brown', 18, 'Patricinha'], ['Henry Thompson', 17, 'Nerdola'], ['Mariah Marley', 18, 'Entrosa'], ['Ellie Miller', 18, 'Resenha'], ['Lucia Lillian “Lila” Nevaeh', 17, 'Nerd'], ['Austin Winchester', 18, 'Entrosa'], ['Ethan Mason', 17, 'Escoteiro'], ['Robert Chambers', 18, 'Nerdola'], ['Isabelle Mason', 17, 'Patricinha'], ['Lilith Walker', 17, 'Atleta'], ['Alisha “Isha” James', 18, 'Nerd'], ['Violet Watson', 17, 'Nerd'], ['Mrs. Clark', 40, 'Professora']
+        ];
+        let remaining = [...original], history = [], rotation = 0, busy = false;
+        const canvas = document.getElementById('wheel'), ctx = canvas.getContext('2d');
+        const colors = ['#7d2028', '#242428', '#a77d43', '#39343a', '#5a1c23', '#4a4648'];
+        function draw() { const c = 350, r = 330, n = remaining.length; ctx.clearRect(0, 0, 700, 700); if (!n) { ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.fillStyle = '#252226'; ctx.fill(); ctx.fillStyle = '#c6a04a'; ctx.font = 'bold 25px Arial'; ctx.textAlign = 'center'; ctx.fillText('FIM DO SORTEIO', c, c); return } const a = Math.PI * 2 / n; remaining.forEach((p, i) => { let s = rotation + i * a, e = s + a; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, r, s, e); ctx.closePath(); ctx.fillStyle = colors[i % colors.length]; ctx.fill(); ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = 2; ctx.stroke(); ctx.save(); ctx.translate(c, c); ctx.rotate(s + a / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#f0e8dc'; ctx.font = n > 25 ? 'bold 12px Arial' : 'bold 14px Arial'; let name = p[0]; ctx.fillText(name.length > 19 ? name.slice(0, 17) + '…' : name, r - 17, 4); ctx.restore() }); ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.strokeStyle = '#c6a04a'; ctx.lineWidth = 7; ctx.stroke() }
+        function update() { document.getElementById('remaining').textContent = `${remaining.length} / ${original.length}`; document.getElementById('removed').textContent = history.length; const h = document.getElementById('history'); h.innerHTML = ''; if (!history.length) h.innerHTML = '<p class="empty">Nenhum nome sorteado ainda.</p>'; history.forEach((p, i) => { let d = document.createElement('div'); d.className = 'history-item'; d.textContent = `${history.length - i}. ${p[0]}`; let sm = document.createElement('small'); sm.textContent = `${p[1]} anos • ${p[2]}`; d.appendChild(sm); h.appendChild(d) }); const roster = document.getElementById('roster'); roster.innerHTML = ''; original.forEach(p => { let d = document.createElement('div'); d.textContent = p[0] + (history.includes(p) ? ' — sorteado' : ''); roster.appendChild(d) }) }
+        function spin() { if (busy || !remaining.length) return; busy = true; document.getElementById('spin').disabled = true; const index = Math.floor(Math.random() * remaining.length), n = remaining.length, a = Math.PI * 2 / n; const target = Math.PI * 1.5 - (index + .5) * a; const current = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2); const extra = (target - current + Math.PI * 2) % (Math.PI * 2); const start = rotation, dist = Math.PI * 2 * 7 + extra, duration = 4800, t0 = performance.now(); function frame(now) { let t = Math.min((now - t0) / duration, 1), ease = 1 - Math.pow(1 - t, 4); rotation = start + dist * ease; draw(); if (t < 1) requestAnimationFrame(frame); else { rotation = target; const chosen = remaining.splice(index, 1)[0]; history.push(chosen); const box = document.getElementById('result'); box.innerHTML = ''; let h = document.createElement('h2'); h.textContent = chosen[0]; let p = document.createElement('p'); p.textContent = `${chosen[1]} anos • ${chosen[2]}`; let tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'SORTEADO'; box.append(h, p, tag); busy = false; document.getElementById('spin').disabled = !remaining.length; document.getElementById('spin').textContent = remaining.length ? 'SORTEAR NPC' : 'TODOS OS NPCs SORTEADOS'; update(); draw() } } requestAnimationFrame(frame) }
+        document.getElementById('spin').addEventListener('click', spin); document.getElementById('reset').addEventListener('click', () => { if (busy) return; remaining = [...original]; history = []; rotation = 0; document.getElementById('result').innerHTML = '<h2>???</h2><p>Gire a roleta para descobrir quem foi escolhido.</p>'; document.getElementById('spin').disabled = false; document.getElementById('spin').textContent = 'SORTEAR NPC'; draw(); update() }); document.getElementById('undo').addEventListener('click', () => { if (busy || !history.length) return; remaining.push(history.pop()); document.getElementById('result').innerHTML = '<h2>???</h2><p>Último sorteio desfeito.</p>'; document.getElementById('spin').disabled = false; document.getElementById('spin').textContent = 'SORTEAR NPC'; draw(); update() }); draw(); update();
+    </script>
+</body>
+
+</html>
